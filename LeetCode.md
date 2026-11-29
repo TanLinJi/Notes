@@ -545,10 +545,6 @@ dfs(1, 2)
 
 # 定长滑动窗口
 
-### NO.1456 [定长子串中元音的最大数目](https://leetcode.cn/problems/maximum-number-of-vowels-in-a-substring-of-given-length/)
-
-【分析】子串要求字符在原字符串中连续出现，并且保持原来的顺序。
-
 
 
 ### 相向双指针
