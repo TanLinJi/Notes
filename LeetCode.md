@@ -264,7 +264,7 @@ def backtrack(状态):
 
 ![1792133458246](LeetCode.assets/1792133458246.png)
 
-![1792133508821](LeetCode.assets/1792133508821.png)
+
 
 注意，这里的 $i$ 的含义不是第 $i$ 个，而是 >=i 的这些部分还需要枚举。
 
@@ -589,7 +589,7 @@ class Solution:
 
 然后这个题就可以枚举 nums[i], 然后让其和等于 -num[i], 这样就转换成了上一个题目
 
-时间复杂度 O(n^2); 空间复杂度 O(1)
+时间复杂度 $O(n^2)$; 空间复杂度 O(1)
 
 ```python
 class Soultion:
@@ -942,7 +942,7 @@ class Solution:
 | `dfs(1)` | 已确定第 0 个字母 | 填第 1 个字母      |
 | `dfs(2)` | 两个字母全部确定  | 保存答案，结束递归 |
 
-`path` ：用来记录当前正在构造的答案。
+`path` ：用来记录递归路径中当前正在构造的答案。
 
 `ans` ：保存所有已经完成的答案
 
@@ -989,8 +989,6 @@ def dfs(i):
 ```
 
 虽然 `path` 中会暂时保留上一条路径的字符，但它们在形成下一条完整答案之前都会被覆盖。所以不需要恢复现场。
-
-
 
 写法2：动态增加长度，必须撤销选择
 
@@ -1114,25 +1112,23 @@ class Solution:
         n = len(s)
         ans = []
         path = [''] * n
-        
-
         def dfs(i):
-            if i == n:
+            if i==n:
                 ans.append(''.join(path))
                 return
+            # 如果是数字，只能选
             if s[i].isdigit():
                 path[i] = s[i]
                 dfs(i+1)
-            else:            
-                # 选择转变
-                path[i] = s[i].swapcase()  # 转换大小写
+            else:
+                # 如果是字母，可以选择变换大小写
+                # 1. 选择变换
+                path[i] = s[i].swapcase() # 转换大小写
                 dfs(i+1)
 
-                # 选择不变
+                # 2. 选择不变换
                 path[i] = s[i]
                 dfs(i+1)
-
-            
         dfs(0)
         return ans
 ```
@@ -1168,7 +1164,58 @@ class Solution:
         return ans
 ```
 
+##### NO.1415 长度为 n 的开心字符串中字典序第 k 小的字符串
 
+【分析】注意：1 <= k <= 100 ； 
+
+```python
+class Solution:
+    def getHappyString(self, n: int, k: int) -> str:
+        ans = []
+        path = [''] * n
+        ch = ['a','b','c']
+        def dfs(i):
+            if i==n:
+                ans.append(''.join(path))
+                return n
+
+            for c in ch:
+                if i > 0 and path[i-1] == c:
+                    continue
+                path[i] = c
+                dfs(i+1)
+        dfs(0)        
+        ans.sort()
+        return ans[k-1] if k <= len(ans) else '' 
+```
+
+##### NO.967 连续差相同的数字
+
+【分析】注意，题目要求返回的是数字，而且是整数，比如`[181,292],` 注意不要写成`[[1,8,1],[2,9,2]]`
+
+`map(str, path)` 这行代码的含义是：把列表 path 里的每一个元素，批量转换成字符串（str）类型。
+
+```python
+class Solution:
+    def numsSameConsecDiff(self, n: int, k: int) -> List[int]:
+        ans = []
+        path = [0] * n
+        def dfs(i):
+            if i==n:
+                ans.append(int(''.join(map(str,path))))
+                return
+            if i==0:
+                for j in range(1,10):
+                    path[i] = j
+                    dfs(i+1)
+            else:
+                for j in range(10):
+                    if abs(path[i-1] - j) == k:
+                        path[i] = j
+                        dfs(i+1)
+        dfs(0)
+        return ans
+```
 
 #### 子集型回溯
 
@@ -1231,7 +1278,7 @@ class Solution:
             # 分支二：选择当前数，就直接加入到路径中，然后看下一个数
             path.append(nums[i])
             dfs(i+1)
-            path.pop()  # 因为这个分支修改了path, 所以需要恢复现场，（撤销本次选择，继续看下一个数）
+            path.pop()  # 因为这个分支修改了path, 所以需要恢复现场，（撤销本次选择，继续看下一个数）恢复现场
         dfs(0)
         
         return ans
@@ -1935,6 +1982,30 @@ class Solution:
         return f[n%2][p]
 ```
 
+##### NO.416 分割等和子集
+
+```python
+class Solution:
+    def canPartition(self, nums: List[int]) -> bool:
+        n = len(nums)
+        s = sum(nums)
+        if s%2 != 0:
+            return False
+        s //= 2
+
+        @cache
+        def dfs(i, c):
+            if i<0:
+                return c==0
+            if nums[i] > c:
+                return dfs(i-1, c)
+            else:
+                return dfs(i-1, c) or dfs(i-1, c-nums[i])
+        return dfs(n-1, s)
+```
+
+
+
 #### 完全背包
 
 完全背包：有 n 种物品，第 i 种物品的体积为 w[i]，价值为 v[i] ，每种物品无限次重复选，求体积和不超过 capacity 时的最大价值和。
@@ -2007,7 +2078,95 @@ class Solution:
         return ans if ans < inf else -1
 ```
 
- 
+#####  NO.518零钱兑换 II
+
+【分析】这次是求方案数，不是最少需要的硬币的方案数
+
+注意，这是完全背包，选择了当前硬币，`i` 不应该减`1`， 因为选择了还能再选，如果 `i - 1,` 这就变成了 0-1 背包问题，每个硬币只能选一次，不合题意。
+
+
+
+```python
+class Solution:
+    def change(self, amount: int, coins: list[int]) -> int:
+        n = len(coins)
+
+        @cache
+        def dfs(i,c):
+            if i<0:
+                if c == 0: # 这是一个合法的方案
+                    return 1
+                else:      # 否则直接返回
+                    return 0
+            if c < coins[i]: # 当前硬币的价值已经超过了余额，只能不选
+                return dfs(i-1, c)
+            else:  # 注意，选择了当前硬币后，还能再选，所以 i 不变
+                return dfs(i, c-coins[i]) + dfs(i-1,c)
+
+        return dfs(n-1,amount)
+```
+
+方法2：将记忆化搜索改成递推
+
+`f[i][j]` 表示：只使用前 `i` 种面额的硬币，每种硬币可以无限次使用，恰好凑出金额 `j` 的组合数量。
+
+```python
+class Solution:
+    def change(self, amount: int, coins: list[int]) -> int:
+        n = len(coins)
+        f = [[0] * (amount + 1) for _ in range(n + 1)]
+        f[0][0] = 1  # 应该第一列都是 0 
+
+        for i,x in enumerate(coins):
+            for j in range(amount + 1):
+                if x > j: # 硬币价值比当前需要的钱更多，只能不选
+                    f[i+1][j] = f[i][j]
+                else:
+                    f[i+1][j] = f[i][j] + f[i+1][j-x]
+        
+        return f[n][amount]
+```
+
+##### NO.377 组合总和 Ⅳ
+
+【分析】这个题目和 NO. 518零钱兑换 II 大体思路相同，不过本题要求的是组合数而不是排列数，也就是说，本题是要考虑顺序的，[1,2] 和 [2,1] 是两种不同的方案。
+
+518：求组合数量，不考虑顺序。
+
+377：求排列数量，考虑顺序。
+
+所以，既然数字允许重复使用，而且不同顺序需要分别统计，那么我们没有必要限制只能使用前 `i` 种数字。也就是说：每次选择数字时，都允许从整个 `nums` **数组中重新选择。**因此，可以将递归函数简化为 `dfs(c)`
+
+`dfs(c)` 表示使用 `nums` 中的数字，每个数字可以重复选择，组成总和为 `c` 的有序序列，一共有多少种方案。
+
+现在，就是如何把这个原问题，分成若干个更小的子问题。
+
+比如，对于 `nums = [1,2,3]`，总和为 4 的合法序列有：`[1,1,1,1]`  `[1,1,2]` `[1,2,1]` `[1,3]`  `[2,1,1]`  `[2,2]` `[3,1]`， 对于所有的合法序列，第一个数字的可能情况有 nums[0] = 1, nums[1] = 2, nums[2] = 3, 这三种，如果第一个数字是1， 那么剩余部分的总和就是 4-1 = 3， 即为 dfs(3); 如果第一个数字是2， 那么剩余部分的总和就是 4-2 = 2， 即为dfs(2),  如果第一个数字是3， 剩余部分的总和就是4-3 = 1，即为dfs(1); 所以dfs(4) = dfs(nums[0]) + dfs(nums[1]) + dfs(nums[2])
+
+```python
+class Solution:
+    def combinationSum4(self, nums: list[int], target: int) -> int:
+        n = len(nums)
+        
+        @cache
+        def dfs(c):
+            if c==0: # 当前需要凑出的金额数是0，可以直接返回   (凑出0， 什么都不选，这是一种方案)
+                return 1 
+            
+            ans = 0
+            for x in nums:
+                if x <= c:
+                    # 已经选好了 x
+                    # 剩下的部分还需要凑出 c - x
+                    ans += dfs(c-x)
+            
+            return ans
+        return dfs(target)
+```
+
+法2：将记忆化搜索改写成递推
+
+
 
 #### 线性DP
 
@@ -2155,6 +2314,9 @@ class Solution:
 
 【分析】
 
+思路 1：选或不选    为了比大小，需要知道上一个选的数字
+思路 2：枚举选哪个  比较当前选的数字和下一个要选的数字
+
 定义 `dfs(i)`: 表示以 `nums[i]` 结尾的 `LIS` 长度；这里的 `dfs(i)` 有一个强制条件：必须选择 `nums[i]`**，**并且它必须是当前子序列的最后一个元素**。**
 
 注意：这里没有写边界条件，因为当 `i = 0` 的时候，`dfs` 中的循环是不会执行的，因此也就不会继续下去
@@ -2184,12 +2346,33 @@ class Solution:
             
             # 枚举 i 前边的数 j
             for j in range(i):
-                if nums[j] < nums[i]:
+                if nums[j] < nums[i]: # 找到满足要求的 nums[j]
                     res = max(res, dfs(j) + 1)  # 核心：LIS的状态转移方程，这里的 1 表示 nums[i]
             return res 
         
         ans = 0
         # 枚举以 nums[i] 为子数组的结尾数字
+        # 因为 dfs(i) 表示的是以nums[i]为结尾的 LIS 长度，dfs(1), 表示以nums[1]为结尾的 LIS长度，所以需要把所有数组元素遍历一遍 
+        for i in range(n):
+            ans = max(ans,dfs(i))
+        
+        return ans
+```
+
+```python
+class Solution:
+    def lengthOfLIS(self, nums: list[int]) -> int:
+        n = len(nums)
+
+        @cache
+        def dfs(i):
+            res = 0
+            for j in range(i):
+                if nums[j] < nums[i]:
+                    res = max(res, dfs(j))   
+            return res + 1
+
+        ans = 0
         for i in range(n):
             ans = max(ans,dfs(i))
         
@@ -2198,7 +2381,7 @@ class Solution:
 
 方法2：将记忆化搜索改成递推
 
-`dfs(i) = max {dfs(j)} + 1`    `j < i` 且 `nums[j] < nums[i]`
+`dfs(i) = max {dfs(j)} + 1`  （求解这些子问题的最大值，然后再加上nums[i]这一个数字 ）  `j < i` 且 `nums[j] < nums[i]`
 
 `f[i] = max {f[j]} + 1`        `j < i` 且 `nums[j] < nums[i]`
 
@@ -2291,6 +2474,309 @@ class Solution:
         )
 ```
 
-NO.416 分割等和子集
+NO.1049
 
-【解析】
+```python
+class Solution:
+    def isPre(self, wordA:str, wordB:str) -> bool:
+        na = len(wordA)
+        nb = len(wordB)
+        if na + 1 != nb:
+            return False
+        pa = 0
+        pb = 0
+        while pa < na and pb < nb:
+            if wordA[pa] == wordB[pb]:
+                pa += 1
+                pb += 1
+            else:
+                pb += 1
+        if pa == na:
+            return True
+        else:
+            return False
+
+    def longestStrChain(self, words: list[str]) -> int:
+        n = len(words)
+        # 前身必须比后继少一个字符
+        words.sort(key=len)
+        
+        # 以 words[i]为结尾的最长词链长度
+        @cache
+        def dfs(i):
+            res = 0
+
+            for j in range(i):
+                if self.isPre(words[j], words[i]):
+                    res = max(res, dfs(j))
+            return res + 1
+        
+        ans = 0
+        for i in range(n):
+            ans = max(ans, dfs(i))
+        
+        return ans
+```
+
+方法2：
+
+```python
+    def longestStrChain(self, words: list[str]) -> int:
+        n = len(words)
+        words.sort(key=len)
+        f = [0] * n
+        for i in range(n):
+            for j in range(i):
+                if self.isPre(words[j],words[i]):
+                    f[i] = max(f[i], f[j])
+            f[i] += 1
+        return max(f)
+```
+
+##### NO.1626 无矛盾的最佳球队
+
+【分析】注意要排序
+
+矛盾：如果一名球员比另一名球员年龄更小，但是得分更高，那么这两名球员之间就存在矛盾。
+
+这样，在考虑第 i 个球员时，它前面的第 j 个球员的年龄一定不会比他大，dfs(i) 才能正确传递，而且这样只需要判断得分即可
+
+```python
+class Solution:
+    def bestTeamScore(self, scores: List[int], ages: List[int]) -> int:
+        n = len(scores)
+        players = sorted(zip(ages, scores))
+
+        # 表示以第 i 个人结尾组成的球队的最高分
+        @cache 
+        def dfs(i):
+            res = 0
+            for j in range(i):
+                if players[j][1] > players[i][1]:
+                    continue
+                else:
+                    res = max(res, dfs(j))
+            return res + players[i][1]
+        
+        ans = 0
+        for i in range(n):
+            ans = max(ans, dfs(i))
+        return ans
+```
+
+方法2：将记忆化搜索改成递推：
+
+```python
+class Solution:
+    def bestTeamScore(self, scores: List[int], ages: List[int]) -> int:
+        n = len(scores)
+        players = sorted(zip(ages, scores))
+
+        f = [0] * n
+        for i in range(n):
+            for j in range(i):
+                if players[j][1] <= players[i][1]:
+                    f[i] = max(f[i], f[j])
+            f[i] += players[i][1]
+
+        return max(f)
+```
+
+##### NO.368 最大整除子集
+
+```python
+class Solution:
+    def largestDivisibleSubset(self, nums: list[int]) -> list[int]:
+        n = len(nums)
+        nums.sort()
+
+        # 以nums[i] 为结尾的满足条件的子集的最大个数
+        @cache
+        def dfs(i):
+            res = [nums[i]]
+            for j in range(i):
+                if nums[i] % nums[j] == 0:
+                    c = dfs(j) + [nums[i]]
+                    if len(c) > len(res):
+                        res = c
+            return res
+
+        ans = []
+        for i in range(n):
+            res = dfs(i)
+            ans = ans if len(ans) > len(res) else res
+        return ans
+```
+
+##### NO.70 爬楼梯
+
+方法1：记忆化搜索
+
+```python
+class Solution:
+    def climbStairs(self, n: int) -> int:
+        @cache
+        def dfs(i):
+            if i<0:
+                return 0
+            if i==1:
+                return 1
+            if i==2:
+                return 2
+            return dfs(i-1) + dfs(i-2)
+        
+        return dfs(n)
+```
+
+优化判断条件：
+
+```python
+
+```
+
+方法2:改成递推
+
+注意：
+
+- `f[0] = 1`：不需要爬任何台阶，什么都不做是一种合法方案。
+- `f[1] = 1`：只能爬一次 1 阶
+
+```python
+class Solution:
+    def climbStairs(self, n: int) -> int:
+        if n==1:
+            return 1
+        if n==2:
+            return 2
+        f = [0] * (n+1)
+        f[1] = 1
+        f[2] = 2
+        for i in range(2,n):
+            f[i+1] = f[i] + f[i-1]
+        return f[n]
+```
+
+
+
+#### 状态机DP
+
+##### NO.122 买卖股票的最佳时机 II
+
+【分析】从最后一天开始倒着思考。
+
+启发思路：最后一天发生了什么？
+
+  从第 0 天开始到第 5 天结束时的利润
+= 从第 0 天开始到第 4 天结束时的利润 + 第 5 天的利润
+
+比如prices = [7, 1, 5, 3, 6, 4]. 最后一天的利润有三种情况：
+
+a. 什么也不做，利润是0 
+b. 买入股票，利润是 -4
+
+c. 卖出股票，利润是 4   （这里的利润是只看当前这天，之前买了多少是算到之前的天里边的）
+
+定义 dfs(i, 0) 表示到第 i 天结束时，未持有股票的最大利润	（参数 i, 表示考虑的是前 i 天的内容）
+定义 dfs(i, 1) 表示到第 i 天结束时，持有股票的最大利润   （参数0 ，1是布尔值，表示是否持有股票）
+
+由于第 i - 1 天的结束就是第 i 天的开始
+dfs(i - 1, ·) 也表示到第 i 天开始时的最大利润
+
+`dfs(i, 0) = max(dfs(i - 1, 0), dfs(i - 1, 1) + prices[i])`
+`dfs(i, 1) = max(dfs(i - 1, 1), dfs(i - 1, 0) - prices[i])`
+
+递归边界：
+dfs(-1, 0) = 0     第 0 天开始未持有股票，利润为 0
+dfs(-1, 1) = -∞    第 0 天开始不可能持有股票
+
+递归入口：`max(dfs(n - 1, 0), dfs(n - 1, 1))= dfs(n - 1, 0)`
+
+```python
+class Solution:
+    def maxProfit(self, prices: list[int]) -> int:
+        n = len(prices)
+
+        @cache
+        def dfs(i, hold):
+            # 递归边界
+            if i < 0: # 一开始是不可能持有股票的
+                return -inf if hold else 0
+            # 分类讨论
+            # 如果持有股票(这里是i-1天买入股票，i天才持有股票)
+            if hold:
+                a = dfs(i-1, True) # 什么也不做
+                b = dfs(i-1, False) - prices[i]  # 买入股票
+                return max(a, b)
+            # 如果不持有股票(i-1天本身就有股票，i天卖出)
+            else:
+                a = dfs(i-1, False) # 什么也不做
+                b = dfs(i-1, True) + prices[i]  # 卖出股票
+                return max(a,b)
+        return dfs(n-1, False)
+```
+
+##### NO.309 买卖股票的最佳时机含冷冻期
+
+```python
+
+```
+
+#### 区间DP
+
+从小区间转移到大区间
+
+##### NO.516 最长回文子序列
+
+【分析】
+
+方法1， 由于回文子序列从左读和从右读是一样的，因此可以将原来的序列翻转，然后求这两个序列的最长公共子序列，即为最长回文子序列
+
+方法2，【选或不选】从两侧想内缩小问题规模
+
+定义 `dfs(i,j)` : 表示从 s[i] 到 s[j] 的最长回文子序列的长度
+$$
+dfs(i, j) = \begin{cases}
+dfs(i + 1, j - 1) + 2 & s[i] = s[j] \\
+\max(dfs(i + 1, j), dfs(i, j - 1)) & s[i] \neq s[j]
+\end{cases}
+$$
+
+```python
+class Solution:
+    def longestPalindromeSubseq(self, s: str) -> int:
+        n = len(s)
+
+        @cache
+        def dfs(i,j):
+            if i>j:  # 表示这是一个空串
+                return 0
+            if i==j: # 表示只有一个字母，一个字母本身是一个长度为 1 的回文串
+                return 1
+            if s[i] == s[j]: # 两端的字母相等，就要都选
+                return dfs(i+1, j-1) + 2
+            else: # 如果两端不相同
+                # 此时需要枚举 不选 s[i] 还是不选 s[j]
+                a = dfs(i+1, j) # 不选 s[i]
+                b = dfs(i, j-1) # 不选 s[j]
+                return max(a,b)
+        return dfs(0,n-1)
+```
+
+将递归记忆化搜索改成递推：
+$$
+f[i][j] = \begin{cases}
+0 & i > j \\
+1 & i = j \\
+f[i + 1][j - 1] + 2 & s[i] = s[j] \\
+\max(f[i + 1][j], f[i][j - 1]) & s[i] \neq s[j]
+\end{cases}
+$$
+循环顺序 :
+
+​	 `f[i]` 从 `f[i + 1]` 转移过来，所以 `i` 要倒序枚举
+​	 `f[i][j]` 从 `f[i][j - 1]` 转移过来，所以 `j` 要正序枚举
+
+```python
+
+```
+
