@@ -543,7 +543,7 @@ dfs(1, 2)
 
 
 
-# 定长滑动窗口
+
 
 
 
@@ -714,169 +714,9 @@ class Solution:
 2. 窗口信息可以随着指针移动而更新
 3. 左指针能够一直向右移动，而不需要回退
 
-##### NO. 209 长度最小的子数组（也是双指针）
 
-【解析】数组元素有个性质是，数组的元素都是正数；可以通过枚举右断点，右移左端点的方式进行计算
 
-时间复杂度：O(n)
 
-空间复杂度：O(1)
-
-```python
-class Solution:
-    def minSubArrayLen(self, target:int, nums:List[int]) -> int:
-        n = len(nums)
-        left = 0
-        right = 0
-        ans = n + 1	# 由于这个题的答案最大是 n， 所以可以初始化成 n + 1； 或者直接初始化成 inf
-        s = 0  # 记录子区间的和
-        for right, x in enumerate(nums):  # 枚举子数组的右端点
-            s += x
-            
-            # 开始移动左端点
-            # 不用判断 left<=right 的原因：
-            # 假设 left == rgiht, s-nums[left]的值为0， 而题目的 target是正整数，所以这个条件不会成立，这个条件就足够了
-            while s-nums[left] >= target:  # 判断能够继续缩小窗口
-                s -= nums[left]
-                left += 1
-                
-            if s >= target:  # 判断当前窗口是否满足要求
-                ans = min(ans, right - left + 1)
-        return ans if ans<=n else 0
-```
-
-##### NO.713 乘积小于 k 的子数组
-
-【解析】子数组必须连续，数组中的元素都是正整数，所以可以使用滑动窗口解题
-
-以 right 为右端点，满足要求的连续子数组；假设此时左端点为 left， 此时left到right区间内，满足要求的子数组的个数为：right - left + 1
-
-另外，题目的数组元素都是正数，所以 k<=1 是不可能的；k=1时，数组元素最少是1，不存在严格小于 k =1 的情况
-
-时间复杂度：O(n)
-
-空间复杂度：O(1)
-
-```python
-class Solution:
-    def numSubarrayProductLessThanK(self, nums:List[int], k:int) -> int:
-        if k<=1:
-            return 0
-        
-        n = len(nums)
-        left = 0
-        ans = 0
-        prod = 1
-        for right,x in enumerate(nums):
-            # 第一步：扩大窗口
-            prod *= x
-			
-            # 第二步：缩小窗口，直到乘积合法
-            while prod >= k:
-                prod //= nums[left]
-                left += 1
-            # 第三步：统计以 right 为结尾的合法子数组    
-            ans += right - left + 1    
-        return ans
-```
-
-NO.3 无重复字符的最长子串
-
-【解析】关键是怎么判断是否有重复字符，可以用一个hash表来记录字符出现的次数
-
-时间复杂度：O(n)
-
-空间复杂度：O(1)  # 因为题目的字符由英文字母，数字，符号和空格组成，这是有限的，O(128)
-
-```python
-class Solution(object):
-    def lengthOfLongestSubstring(self, s):
-        """
-        :type s: str
-        :rtype: int
-        """
-        ans = 0
-        cnt = Counter()  # hashmap key:char value:int
-        left = 0
-        for right,c in enumerate(s):  # 找到以 right 为右端点的最长无重复子串
-            cnt[c] += 1
-            while cnt[c]>1:  # 如果有重复的，左端点右移(保证以 right 为右端点的都是无重复的，这一步是去重)
-                cnt[s[left]] -= 1
-                left += 1
-        	ans = max(ans, right - left + 1)
-        return ans 
-```
-
-##### NO.3090 每个字符最多出现两次的最长子字符串
-
-【解析】和上一个题目的解题思路完全相同
-
-```python
-class Solution:
-    def maximumLengthSubstring(self, s: str) -> int:
-        ans = 0
-        cnt = Counter()
-        left = 0
-        for right, c in enumerate(s):
-            cnt[c] += 1
-            
-            while cnt[c] > 2:
-                cnt[s[left]] -= 1
-                left += 1
-            
-            ans = max(ans, right - left + 1)
-            
-        return ans
-```
-
-##### NO.1493 删掉一个元素以后全为 1 的最长子数组
-
-【解析】 本题的关键是对题目信息进行转换：寻找一个最多包含 1 个 `0` 的最长连续子数组
-
-```python
-class Solution:
-    def longestSubarray(self, nums: list[int]) -> int:
-        ans = 0
-        left = 0
-        cnt = 0
-        for right, x in enumerate(nums):
-            if x == 0:
-                cnt += 1
-            while cnt > 1:
-                if nums[left] == 0:
-                    cnt -= 1
-                left += 1
-            ans = max(ans, right-left + 1) 
-        
-        return ans-1 # 必须删除一个元素，因此减 1 (删除那个0)
-```
-
-##### NO.3643 使数组平衡的最少移除数目
-
-【解析】本题的关键是对题目信息进行转换：删除最少的元素，让数组平衡。可以转换成：寻找最多能够保留多少个元素，使得最大值不超过最小值的 k 倍。
-
-同时，因为涉及最大最小值，可以先对原数组进行一个排序，排序后，最小值一定是nums[left], 最大值一定是nums[right]
-
-```python
-class Solution:
-    def minRemoval(self, nums: List[int], k: int) -> int:
-        nums.sort()
-        n = len(nums)
-        if n<=1:
-            return 0
-        
-        left = 0
-        ans = 0  # 这里存储的是最多能够保留的元素，题目问的是最少删除的元素，需要用 n-ans
-        
-        for right, x in enumerate(nums):
-
-            while x > nums[left] * k:
-                left += 1
-            
-            ans = max(ans, right-left+1)
-        
-        return n - ans
-```
 
 ### 回溯问题
 
