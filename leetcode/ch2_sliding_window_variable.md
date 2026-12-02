@@ -122,6 +122,107 @@ class Solution:
         return len(nums) - ans  # 题目要求的是最小删除的元素的个数，我们这里求的是最多保留的元素的个数
 ```
 
+##### NO.1208 尽可能是字符串相等
+
+【分析】本题主要是要注意语法，利用 ord() 获得字符的 ASCII 码值
+
+```python
+class Solution:
+    def equalSubstring(self, s: str, t: str, maxCost: int) -> int:
+        ans = 0
+        left = 0
+        cost = 0
+        for right, c in enumerate(s):
+            # 1. 右端点进入窗口
+            cost += abs(ord(c) - ord(t[right]))
+            # 2. 不断移动左端点，缩小窗口
+            while cost > maxCost:
+                cost -= abs(ord(s[left]) - ord(t[left]))
+                left += 1
+            # 3. 更新相关统计量
+            ans = max(ans, right - left + 1)
+        return ans
+```
+
+##### NO.904 水果成篮
+
+【分析】本题重要的是要对题目的要求进行转换，求：至多只包含两种不同数字的子数组的最大长度
+
+注意 `cnt  = Counter()`, `sum(cnt)` 返回的是键的和而不是值的和。`sum(cnt.values()` 才是统计值的和。
+
+```python
+class Solution:
+    def totalFruit(self, fruits: list[int]) -> int:
+        # 题目要求，只能装两个类型的水果
+        # 转换成，至多只包含两种不同子数组的最大长度
+        ans = 0
+        cnt = Counter()
+        left = 0
+
+        for right, x in enumerate(fruits):
+            # 1. 右端点进入窗口
+            cnt[x] += 1
+            # 2. 根据条件移动左端点，不断缩小窗口
+            while len(cnt) > 2:
+                out = fruits[left]
+                cnt[out] -= 1
+                if cnt[out] == 0:
+                    del cnt[out]
+                left += 1
+            # 3. 更新相关统计量
+            ans = max(ans, right - left + 1)  # 这里用 sum(cnt)是错的
+        return ans
+```
+
+### NO.1695 删除子数组的最大得分
+
+【分析】本题 就是要 `sum(cnt)` ，求键的和， 和 NO.904 不同；但是 sum(cnt)的时间复杂度很高。这里新增一个统计量  s 
+
+```python
+class Solution:
+    def maximumUniqueSubarray(self, nums: List[int]) -> int:
+        # 题目要求可以转换成：求不含重复数字的最长子数组的和
+        ans = 0
+        left = 0
+        cnt = Counter()
+        s = 0
+        for right, x in enumerate(nums):
+            # 1. 右端点进入窗口
+            cnt[x] += 1
+            s += x
+            # 2. 根据条件不断移动左端点，缩小窗口
+            while cnt[x] > 1:
+                out = nums[left]
+                cnt[out] -= 1
+                if cnt[out] == 0:
+                    del cnt[out]
+                s -= out
+                left += 1
+            # 3. 更新相关统计量
+            ans = max(ans, s)
+        return ans
+```
+
+方法2：因为窗口内不允许出现重复元素，所以可以用更轻量的 `set()` 代替 `Counter()` ;只要准备入窗的 `x` 已经在集合里，就先不断把左端点踢出集合，直到 `x` 不冲突再放进来：
+
+```python
+class Solution:
+    def maximumUniqueSubarray(self, nums: List[int]) -> int:
+        ans = 0
+        s = 0
+        left = 0
+        st = set()
+        for x in nums:
+            while x in st:
+                st.remove(nums[left])
+                s -= nums[left]
+                left += 1
+            st.add(x)
+            s += x
+            ans = max(ans, s)
+        return ans
+```
+
 
 
 ### 2.2 越长越合法/求最短/最小
