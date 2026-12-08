@@ -174,7 +174,7 @@ class Solution:
         return ans
 ```
 
-### NO.1695 删除子数组的最大得分
+##### NO.1695 删除子数组的最大得分
 
 【分析】本题 就是要 `sum(cnt)` ，求键的和， 和 NO.904 不同；但是 sum(cnt)的时间复杂度很高。这里新增一个统计量  s 
 
@@ -220,6 +220,27 @@ class Solution:
             st.add(x)
             s += x
             ans = max(ans, s)
+        return ans
+```
+
+##### NO.2958 最多 K 个重复元素的最长子数组
+
+```python
+class Solution:
+    def maxSubarrayLength(self, nums: List[int], k: int) -> int:
+        ans = 0
+        cnt = Counter()
+        left = 0
+        for right, x in enumerate(nums):
+            # 1. 右端点进入窗口
+            cnt[x] += 1
+            # 2. 根据条件不断移动左端点，缩小窗口
+            while cnt[x] > k:
+                out = nums[left]
+                cnt[out] -= 1
+                left += 1
+            # 3. 更新相关统计量
+            ans = max(ans, right - left + 1)
         return ans
 ```
 
