@@ -244,6 +244,55 @@ class Solution:
         return ans
 ```
 
+##### NO.2024 考试的最大困扰度
+
+【分析】本题要学会对题目进行转换，要充分理解题目的含义
+
+我们不需要真正修改字符串，只需要统计窗口中两种字符出现的次数，就可以知道需要修改多少次。
+
+由于题目并没有要求必须全部变成 T 或者必须全部变成 F，因此我们只需要修改数量较少的那一种字符即可。所以合法的窗口条件就是 `min(cnt['T'], cnt['F']) <= k` 
+
+```python
+class Solution:
+    def maxConsecutiveAnswers(self, answerKey: str, k: int) -> int:
+        ans = 0
+        left = 0
+        cnt = Counter()
+
+        for right, c in enumerate(answerKey):
+            # 1.右端点进入窗口
+            cnt[c] += 1
+            # 2. 根据条件不断移动左端点，缩小窗口
+            while min(cnt['T'],cnt['F']) > k:
+                cnt[answerKey[left]] -= 1
+                left += 1
+            # 3. 更新相关统计量
+            ans = max(ans, right - left + 1)
+        return ans
+```
+
+##### NO.1004 最大连续1的个数 III
+
+```python
+class Solution:
+    def longestOnes(self, nums: list[int], k: int) -> int:
+        ans = 0
+        left = 0
+        cnt = 0 # 统计窗口内 0 的个数
+        for right, x in enumerate(nums):
+            # 1. 右端点进入窗口
+            if x==0:
+                cnt += 1
+            # 2. 根据条件不断移动左端点，缩小窗口
+            while cnt > k:
+                if nums[left] == 0:
+                    cnt -= 1
+                left += 1
+            # 3. 更像相关统计量
+            ans = max(ans, right - left + 1)
+        return ans
+```
+
 
 
 ### 2.2 越长越合法/求最短/最小
